@@ -25,6 +25,9 @@ const planSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+planSchema.index({ owner: 1, createdAt: -1 });
+planSchema.index({ oneEvent: 1 });
+
 const Plan = mongoose.model("Plan", planSchema);
 
 module.exports = Plan;

@@ -22,6 +22,8 @@ const planStarsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+schema.index({ event: 1, owner: 1 }, { unique: true })
+
 const PlanStars = mongoose.model("PlanStars", planStarsSchema);
 
 module.exports = PlanStars;

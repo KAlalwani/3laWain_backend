@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const commentSchema = new mongoose.Schema(
+const CommentSchema = new mongoose.Schema(
   {
     description: {
       type: String,
@@ -25,6 +25,8 @@ const commentSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+commentSchema.index({ activity: 1, createdAt: -1 });
 
 const Comment = mongoose.model("Comment", commentSchema);
 
