@@ -1,0 +1,128 @@
+const Event = require("../models/Event");
+const Comment = require("../models/Comment");
+
+async function createEvent(req, res) {
+  try {
+    const {
+      title,
+      description,
+      locations,
+      startDate,
+      endDate,
+      startTime,
+      endTime,
+      price,
+      activites,
+      accommodations,
+      photo,
+    } = req.body;
+    const newEvent = await Event.create({
+      title,
+      description,
+      locations,
+      startDate,
+      endDate,
+      startTime,
+      endTime,
+      price,
+      activites,
+      accommodations,
+      photo,
+    });
+    res.status(201).json(newEvent);
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+async function getAllEvents(req, res) {
+  try {
+    const allEvents = await Event.find();
+    res.status(200).json(allEvents);
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+async function getOneEvent(req, res) {
+  try {
+    const oneEvent = await Event.findById(req.params.eventId);
+    if (!oneEvent) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+    const comments = await Comment.find({ event: req.params.eventId });
+
+    res.status(200).json({ event: oneEvent, comments: comments });
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+async function updateOneEvent(req, res) {
+  try {
+    const foundEvent = await Event.findById(req.params.eventId);
+
+    if (!foundEvent) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+    const updatedEvent = await Event.findByIdAndUpdate(
+      req.params.eventId,
+      {
+        title: req.body.title,
+        description: req.body.description,
+        locations: req.body.locations,
+        startDate: req.body.startDate,
+        endDate: req.body.endDate,
+        startTime: req.body.startDate,
+        endTime: req.body.endTime,
+        price: req.body.price,
+        activites: req.body.activites,
+        accommodations: req.body.accommodations,
+        photo: req.body.photo,
+      },
+      { returnDocument: "after", runValidators: true },
+    );
+    res.status(200).json(updatedEvent);
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+async function deleteOneEvent(req, res) {
+  try {
+    const foundEvent = await Event.findById(req.params.eventId);
+
+    if (!foundEvent) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+
+    const deletedEvent = await Event.findByIdAndDelete(req.params.eventId);
+
+    res.sendStatus(204);
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+async function createOneComment(req, res) {
+  try {
+    const createdComment = await Comment.create({
+      description: req.body.description,
+      owner: req.user._id,
+      stars: req.body.stars,
+      activity: req.body.activity,
+    });
+    res.status(201).json(createdComment);
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+module.exports = {
+  createEvent,
+  getAllEvents,
+  getOneEvent,
+  updateOneEvent,
+  deleteOneEvent,
+  createOneComment,
+};
