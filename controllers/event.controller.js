@@ -1,5 +1,4 @@
 const Event = require("../models/Event");
-const Comment = require("../models/Comment");
 
 async function createEvent(req, res) {
   try {
@@ -50,9 +49,8 @@ async function getOneEvent(req, res) {
     if (!oneEvent) {
       return res.status(404).json({ message: "Event not Found" });
     }
-    const comments = await Comment.find({ event: req.params.eventId });
 
-    res.status(200).json({ event: oneEvent, comments: comments });
+    res.status(200).json({ event: oneEvent });
   } catch (err) {
     console.log(err);
   }
@@ -104,25 +102,10 @@ async function deleteOneEvent(req, res) {
   }
 }
 
-async function createOneComment(req, res) {
-  try {
-    const createdComment = await Comment.create({
-      description: req.body.description,
-      owner: req.user._id,
-      stars: req.body.stars,
-      activity: req.body.activity,
-    });
-    res.status(201).json(createdComment);
-  } catch (err) {
-    console.log(err);
-  }
-}
-
 module.exports = {
   createEvent,
   getAllEvents,
   getOneEvent,
   updateOneEvent,
   deleteOneEvent,
-  createOneComment,
 };
