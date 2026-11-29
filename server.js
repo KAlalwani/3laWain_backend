@@ -1,4 +1,5 @@
 // imports
+const dns =  require('node:dns');
 const express = require("express") //importing express package
 const app = express() // creates a express application
 const dotenv = require("dotenv").config() //this allows me to use my .env values in this file
@@ -11,6 +12,8 @@ const PlanSave = require("./models/PlanSave");
 const PlanStars = require("./models/PlanStars");
 const Plan = require("./models/Plan");
 const Comment = require("./models/Comment");
+
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
