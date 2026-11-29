@@ -13,13 +13,14 @@ async function signUp(req, res) {
     const user = await User.create({
       username,
       hashedPassword: await bcrypt.hash(password, 12),
+      role: 'user'
     });
 
     const { _id, createdAt, updatedAt } = user;
 
     res
       .status(201)
-      .json({ username: user.username, _id, createdAt, updatedAt });
+      .json({ username: user.username, _id, roel: user.role, createdAt, updatedAt });
   } catch (err) {
     console.log(err);
     if (err.name === "ValidationError") {
