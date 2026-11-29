@@ -16,7 +16,7 @@ const planSaveSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-schema.index({ event: 1, owner: 1 }, { unique: true })
+planSaveSchema.index({ plan: 1, owner: 1 }, { unique: true })
 planSaveSchema.index({ owner: 1, createdAt: -1 });
 
 

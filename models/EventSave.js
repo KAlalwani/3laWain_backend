@@ -16,7 +16,7 @@ const eventSaveSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-schema.index({ event: 1, owner: 1 }, { unique: true })
+eventSaveSchema.index({ event: 1, owner: 1 }, { unique: true })
 eventSaveSchema.index({ owner: 1, createdAt: -1 });
 
 const EventSave = mongoose.model("EventSave", eventSaveSchema);

@@ -5,7 +5,12 @@ const dotenv = require("dotenv").config() //this allows me to use my .env values
 const morgan = require('morgan')
 const cors = require('cors')
 const connectToDB = require('./config/db.js')
-
+const EventSave = require("./models/EventSave");
+const EventStars = require("./models/EventStars");
+const PlanSave = require("./models/PlanSave");
+const PlanStars = require("./models/PlanStars");
+const Plan = require("./models/Plan");
+const Comment = require("./models/Comment");
 
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
@@ -31,11 +36,29 @@ app.use('/auth',authRoutes)
 
 // connect to database and listen on Port 3000
 async function startServer() {
-    const PORT = process.env.PORT || 3000;
-    await connectToDB();
+    try {
+        const PORT = process.env.PORT || 3000;
 
-    app.listen(PORT, () => {
-        console.log(`App is running on port ${PORT}`);
-    });
+        await connectToDB();
+        console.log("MongoDB connected");
+
+        await EventSave.syncIndexes();
+        await EventStars.syncIndexes();
+        await PlanSave.syncIndexes();
+        await PlanStars.syncIndexes();
+        await Plan.syncIndexes();
+        await Comment.syncIndexes();
+
+        console.log("All indexes synchronized successfully");
+
+        app.listen(PORT, () => {
+            console.log(`App is running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error);
+        process.exit(1);
+    }
 }
+
 startServer();
