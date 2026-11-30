@@ -1,5 +1,10 @@
 const Plan = require("../models/Plan");
 
+const planPopulate = [
+  { path: "oneEvent", populate: [{ path: "locations" }, { path: "activities" }] },
+  { path: "activities" },
+];
+
 async function createPlan(req, res) {
   try {
     const { oneEvent, activities, descriptions } = req.body;
@@ -18,7 +23,7 @@ async function createPlan(req, res) {
 
 async function getAllPlans(req, res) {
   try {
-    const allPlans = await Plan.find();
+    const allPlans = await Plan.find().populate(planPopulate);
     res.status(200).json(allPlans);
   } catch (err) {
     console.log(err);
@@ -28,7 +33,9 @@ async function getAllPlans(req, res) {
 
 async function getMyPlans(req, res) {
   try {
-    const myPlans = await Plan.find({ owner: req.user._id });
+    const myPlans = await Plan.find({ owner: req.user._id }).populate(
+      planPopulate,
+    );
     res.status(200).json(myPlans);
   } catch (err) {
     console.log(err);
@@ -38,7 +45,9 @@ async function getMyPlans(req, res) {
 
 async function getOnePlan(req, res) {
   try {
-    const onePlan = await Plan.findById(req.params.planId);
+    const onePlan = await Plan.findById(req.params.planId).populate(
+      planPopulate,
+    );
     if (!onePlan) {
       return res.status(404).json({ message: "Plan not Found" });
     }
@@ -65,7 +74,7 @@ async function updateOnePlan(req, res) {
         descriptions: req.body.descriptions,
       },
       { returnDocument: "after", runValidators: true },
-    );
+    ).populate(planPopulate);
     res.status(200).json(updatedPlan);
   } catch (err) {
     console.log(err);
