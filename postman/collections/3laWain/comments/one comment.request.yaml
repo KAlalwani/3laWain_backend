@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:3000/6b0d2c280dd1c29f5fbf1ec4/plans/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"oneEvent\": \"6b0d2c280dd1c29f5fbf1ec4\",\r
+
+    \    \"description\": \"in manama\",\r
+
+    \    \"user\":\"6b0c1242fc560e7cc3fbdde8\"\r
+
+    }"
+order: 5000

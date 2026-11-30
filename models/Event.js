@@ -13,7 +13,7 @@ const eventSchema = new mongoose.Schema(
     locations:[{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Location',
-        // required: true
+        required: true
     }],
     startDate:{
         type: Date,
@@ -39,7 +39,7 @@ const eventSchema = new mongoose.Schema(
     activities:[{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Activity',
-        // required: true
+        required: true
     }],
     accommodations:{
         type:[String],

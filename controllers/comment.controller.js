@@ -4,13 +4,12 @@ async function createComment(req, res) {
   try {
     const {
       description,
-      owner,
       stars,
       activity
     } = req.body;
     const newComment = await Comment.create({
       description,
-      owner,
+      owner: req.user._id,
       stars,
       activity
     });
@@ -53,7 +52,7 @@ async function updateOneComment(req, res) {
       req.params.commentId,
       {
         description: req.body.description,
-        owner: req.body.owner,
+        owner: req.user._id,
         stars: req.body.stars,
         activity: req.body.name,
       },

@@ -3,8 +3,9 @@ const verifyToken = require("../middleware/verifyToken");
 const eventController = require('../controllers/event.controller')
 const plansRoutes = require("../routes/plan.routes")
 const activityRoutes = require("../routes/activity.routes")
+const locationsRoutes = require("../routes/location.routes")
 
-
+router.use("/:eventId/locations",locationsRoutes)
 router.use("/:eventId/plans",plansRoutes)
 router.use("/:eventId/activities",activityRoutes)
 

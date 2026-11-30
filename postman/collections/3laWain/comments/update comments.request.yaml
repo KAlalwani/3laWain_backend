@@ -1,0 +1,15 @@
+$kind: http-request
+url: localhost:3000/events/6b0d2c280dd1c29f5fbf1ec4/plans/6b0d3258cf54387b9efb64c4
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"oneEvent\": \"6b0d2c280dd1c29f5fbf1ec4\",\r
+
+    \    \"description\": [\"hello\",\"goodby\"],\r
+
+    \    \"user\":\"6b0c1242fc560e7cc3fbdde8\"\r
+
+    }"
+order: 3000

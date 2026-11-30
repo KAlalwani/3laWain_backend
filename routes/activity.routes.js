@@ -2,8 +2,10 @@ const router = require("express").Router({ mergeParams: true }); // lets you rea
 const verifyToken = require("../middleware/verifyToken");
 const activityController = require("../controllers/activity.controller")
 const commentRoutes = require("../routes/comment.routes")
+const itemRoutes = require("../routes/item.routes")
 
-router.use(":activityId/comments",commentRoutes)
+router.use("/:activityId/comments",commentRoutes)
+router.use("/:activityId/items",itemRoutes)
 
 
 router.post('/', verifyToken, activityController.createActivity)

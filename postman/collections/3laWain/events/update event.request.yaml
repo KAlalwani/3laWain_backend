@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:3000/events/6b0c28a8b7bad00586ca4d02
+url: http://localhost:3000/events/6b0d59e23e47a0878a17d99d
 method: PUT
 body:
   type: json
@@ -7,7 +7,9 @@ body:
 
     \    \"title\": \"Hwa Almanama\",\r
 
-    \    \"description\": \"in manama, at night\",\r
+    \    \"description\": \"in manama\",\r
+
+    \    \"locations\": [\"6b0d47b125f9531ce6eeb7d4\"],\r
 
     \      \"startDate\": \"2026-11-29\",\r
 
@@ -18,6 +20,8 @@ body:
     \      \"endTime\": \"9:00\",\r
 
     \      \"price\": 0,\r
+
+    \      \"activities\":[\"6b0d432acde49f7928cbc611\"],\r
 
     \      \"accommodations\": \"bathrooms\",\r
 

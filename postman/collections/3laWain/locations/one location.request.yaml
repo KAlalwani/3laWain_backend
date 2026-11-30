@@ -1,0 +1,15 @@
+$kind: http-request
+url: localhost:3000/events/6b0d2c280dd1c29f5fbf1ec4/locations/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"gps\": \"manama\",\r
+
+    \    \"instructions\": [\"open google maps\", \"follow the  instructions\"]\r
+
+    \r
+
+    }"
+order: 2000

@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:3000/events/6b0c28a8b7bad00586ca4d02
+method: GET
+body:
+  type: json
+  content: ""
+order: 2000
