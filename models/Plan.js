@@ -10,7 +10,7 @@ const planSchema = new mongoose.Schema(
     activities: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Activity',
-      required: true
+      // required: true
     }],
     descriptions:{
         type: [String]

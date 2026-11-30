@@ -175,4 +175,8 @@ module.exports = {
   getOneEvent,
   updateOneEvent,
   deleteOneEvent,
+  createSave,
+  deleteSave,
+  createStars,
+  updateStars
 };
