@@ -1,5 +1,7 @@
 const Event = require("../models/Event");
-
+const EventStars = require("../models/EventStars")
+const EventSave = require("../models/EventSave")
+const plansRoutes = require("../routes/")
 async function createEvent(req, res) {
   try {
     const {
@@ -100,6 +102,71 @@ async function deleteOneEvent(req, res) {
   } catch (err) {
     console.log(err);
   }
+}
+async function createSave(req,res){
+    try{
+        const createdSave = await EventSave.create({
+            user:req.user._id,
+            event: req.params.eventId
+        })
+        res.status(201).json(createdSave)
+    }catch(err){
+        console.log(err)
+    }
+}
+async function createStars(req,res){
+    try{
+        const createdStars = await EventStars.create({
+            user:req.user._id,
+            event: req.params.eventId,
+            stars: req.body.stars
+        })
+        res.status(201).json(createdStars)
+    }catch(err){
+        console.log(err)
+    }
+}
+
+async function deleteSave(req,res){
+    try{
+        const foundSave = await Save.findById(req.params.saveId)
+
+        if(!foundSave){
+            return res.status(404).json({message:'Save not Found'})
+        }
+
+        if(!foundSave.author.equals(req.user._id)){
+            return res.status(403).json({message:'You are not Able to delete this Save'})
+        }
+
+        const deletedSave = await Save.findByIdAndDelete(req.params.saveId)
+
+        res.sendStatus(204)
+    }catch(err){
+        console.log(err)
+    }
+}
+
+async function updateStars(req,res){
+    try{
+        const foundStars = await EventStars.findById(req.params.starsId)
+
+        if(!foundStars){
+            return res.status(404).json({message:'Stars not Found'})
+        }
+
+        if(!foundStars.author.equals(req.user._id)){
+            return res.status(403).json({message:'You are not Able to change this Stars'})
+        }
+        const updatedStars = await EventStars.findByIdAndUpdate(req.params.starsId,{
+            user:req.user._id,
+            event: req.params.eventId,
+            stars: req.body.stars
+        }, {returnDocument: 'after', runValidators:true})
+        res.status(200).json(updatedStars)
+    }catch(err){
+        console.log(err)
+    }
 }
 
 module.exports = {
