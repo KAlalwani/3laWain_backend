@@ -35,9 +35,8 @@ async function getAllPlans(req, res) {
 
 async function getMyPlans(req, res) {
   try {
-    const myPlans = await Plan.find({ owner: req.user._id }).populate(
-      planPopulate,
-    );
+    const myPlans = await Plan.find({ owner: req.user._id }).populate("oneEvent").populate(
+      "owner").populate("activities");
     res.status(200).json(myPlans);
   } catch (err) {
     console.log(err);
