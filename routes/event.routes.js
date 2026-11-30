@@ -1,6 +1,13 @@
 const router = require("express").Router();
 const verifyToken = require("../middleware/verifyToken");
 const eventController = require('../controllers/event.controller')
+const plansRoutes = require("../routes/plan.routes")
+const activityRoutes = require("../routes/activity.routes")
+
+
+router.use("eventId/plans",plansRoutes)
+router.use("eventId/activity",activityRoutes)
+
 
 router.post('/', verifyToken, eventController.createEvent)
 

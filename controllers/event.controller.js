@@ -1,7 +1,7 @@
 const Event = require("../models/Event");
 const EventStars = require("../models/EventStars")
 const EventSave = require("../models/EventSave")
-const plansRoutes = require("../routes/")
+
 async function createEvent(req, res) {
   try {
     const {
