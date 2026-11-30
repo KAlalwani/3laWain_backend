@@ -73,7 +73,7 @@ async function updateOneEvent(req, res) {
         locations: req.body.locations,
         startDate: req.body.startDate,
         endDate: req.body.endDate,
-        startTime: req.body.startDate,
+        startTime: req.body.startTime,
         endTime: req.body.endTime,
         price: req.body.price,
         activites: req.body.activites,
