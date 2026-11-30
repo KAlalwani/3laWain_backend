@@ -4,11 +4,11 @@ async function createLocation(req, res) {
   try {
     const {
       gps,
-      isntruction,
+      instructions,
     } = req.body;
     const newLocation = await Location.create({
       gps,
-      isntruction,
+      instructions,
     });
     res.status(201).json(newLocation);
   } catch (err) {
@@ -49,7 +49,7 @@ async function updateOneLocation(req, res) {
       req.params.locationId,
       {
         gps: req.body.gps,
-        isntruction: req.body.isntruction,
+        instructions: req.body.instructions,
       },
   { returnDocument: "after", runValidators: true },
     );

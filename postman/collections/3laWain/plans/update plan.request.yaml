@@ -7,6 +7,8 @@ body:
 
     \    \"oneEvent\": \"6b0d2c280dd1c29f5fbf1ec4\",\r
 
+    \    \"activities\": [\"6b0d432acde49f7928cbc611\"],\r
+
     \    \"description\": [\"hello\",\"goodby\"],\r
 
     \    \"user\":\"6b0c1242fc560e7cc3fbdde8\"\r

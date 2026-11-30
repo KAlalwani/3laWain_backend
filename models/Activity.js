@@ -24,13 +24,13 @@ const activitySchema = new mongoose.Schema(
     },
     location: {
       type: String,
-      // required: true,
+      required: true,
     },
     menu: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Item",
-        // required: true,
+        required: true,
       },
     ],
     photo: {

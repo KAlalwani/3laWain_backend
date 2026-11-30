@@ -5,7 +5,7 @@ body:
   type: json
   content: "{\r
 
-    \    \"gps\": \"manama\",\r
+    \    \"gps\": \"manama somewhere\",\r
 
     \    \"instructions\": [\"open google maps\", \"follow the  instructions\"]\r
 

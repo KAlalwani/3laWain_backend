@@ -1,27 +1,15 @@
 $kind: http-request
-url: http://localhost:3000/events/6b0c28a8b7bad00586ca4d02
+url: localhost:3000/events/6b0d2c280dd1c29f5fbf1ec4/locations/6b0d47b125f9531ce6eeb7d4
 method: PUT
 body:
   type: json
   content: "{\r
 
-    \    \"title\": \"Hwa Almanama\",\r
+    \    \"gps\": \"manama somewhere\",\r
 
-    \    \"description\": \"in manama, at night\",\r
+    \    \"instruction\": [\"open google maps\", \"follow the  instructions\"]\r
 
-    \      \"startDate\": \"2026-11-29\",\r
-
-    \      \"endDate\": \"2026-12-29\",\r
-
-    \      \"startTime\":\"12:00\",\r
-
-    \      \"endTime\": \"9:00\",\r
-
-    \      \"price\": 0,\r
-
-    \      \"accommodations\": \"bathrooms\",\r
-
-    \      \"photo\":\"photo1\"\r
+    \r
 
     }"
 order: 4000

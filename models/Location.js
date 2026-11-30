@@ -6,7 +6,7 @@ const locationSchema = new mongoose.Schema(
       type: String,
       required: true
     },
-    instruction: {
+    instructions: {
       type: [String],
     }
   },

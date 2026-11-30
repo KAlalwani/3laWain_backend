@@ -1,16 +1,28 @@
 $kind: http-request
 name: one activity
-url: http://localhost:3000/6b0d2c280dd1c29f5fbf1ec4/plans/
+url: localhost:3000/events/6b0d2c280dd1c29f5fbf1ec4/activities/
 method: POST
 body:
   type: json
   content: "{\r
 
-    \    \"oneEvent\": \"6b0d2c280dd1c29f5fbf1ec4\",\r
+    \    \"name\": \"resturant\",\r
 
-    \    \"description\": \"in manama\",\r
+    \    \"startTime\": \"12:00\",\r
 
-    \    \"user\":\"6b0c1242fc560e7cc3fbdde8\"\r
+    \    \"endTime\": \"4:00\",\r
+
+    \    \"startDate\": \"2026-11-29\",\r
+
+    \    \"endDate\": \"2026-12-29\",\r
+
+    \    \"location\":\"near the entrence\",\r
+
+    \    \"menu\": [\"6b0d49d1a937b41e43cdf2c2\"],\r
+
+    \    \"photo\": \"photo1\",\r
+
+    \    \"category\": \"resturant\"\r
 
     }"
 order: 5000
