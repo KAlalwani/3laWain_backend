@@ -20,4 +20,15 @@ router.put('/:eventId', verifyToken, eventController.updateOneEvent)
 
 router.delete('/:eventId', verifyToken, eventController.deleteOneEvent)
 
+router.post('/:eventId/save', verifyToken, eventController.createSave)
+
+router.post('/:eventId/stars', verifyToken, eventController.createStars)
+
+router.delete('/:eventId/save', verifyToken, eventController.deleteSave)
+
+router.put('/:eventId/stars', verifyToken, eventController.updateStars)
+
+
+
+
 module.exports = router;

@@ -3,15 +3,15 @@ const PlanSave = require("../models/PlanSave")
 const PlanStars = require("../models/PlanStars")
 
 const planPopulate = [
-  { path: "oneEvent", populate: [{ path: "locations" }, { path: "activities" }] },
+  { path: "onePlan", populate: [{ path: "locations" }, { path: "activities" }] },
   { path: "activities" },
 ];
 
 async function createPlan(req, res) {
   try {
-    const { oneEvent, activities, descriptions } = req.body;
+    const { onePlan, activities, descriptions } = req.body;
     const newPlan = await Plan.create({
-      oneEvent,
+      onePlan,
       activities,
       descriptions,
       owner: req.user._id,
@@ -71,7 +71,7 @@ async function updateOnePlan(req, res) {
     const updatedPlan = await Plan.findByIdAndUpdate(
       req.params.planId,
       {
-        oneEvent: req.body.oneEvent,
+        onePlan: req.body.onePlan,
         activities: req.body.activities,
         descriptions: req.body.descriptions,
       },
@@ -102,8 +102,8 @@ async function deleteOnePlan(req, res) {
 }
 async function createSave(req, res) {
   try {
-    const createdSave = await EventSave.create({
-      user: req.user._id,
+    const createdSave = await PlanSave.create({
+      owner: req.user._id,
       plan: req.params.planId
     })
     res.status(201).json(createdSave)
@@ -113,8 +113,8 @@ async function createSave(req, res) {
 }
 async function createStars(req, res) {
   try {
-    const createdStars = await EventStars.create({
-      user: req.user._id,
+    const createdStars = await PlanStars.create({
+      owner: req.user._id,
       plan: req.params.planId,
       stars: req.body.stars
     })
@@ -126,45 +126,57 @@ async function createStars(req, res) {
 
 async function deleteSave(req, res) {
   try {
-    const foundSave = await Save.findById(req.params.saveId)
+    const foundSave = await PlanSave.findOne({
+      plan: req.params.planId,
+    });
 
     if (!foundSave) {
-      return res.status(404).json({ message: 'Save not Found' })
+      return res.status(404).json({ message: "Save not Found" });
     }
 
-    if (!foundSave.author.equals(req.user._id)) {
-      return res.status(403).json({ message: 'You are not Able to delete this Save' })
+    if (!foundSave.owner.equals(req.user._id)) {
+      return res
+        .status(403)
+        .json({ message: "You are not Able to delete this Save" });
     }
 
-    const deletedSave = await Save.findByIdAndDelete(req.params.saveId)
+    await PlanSave.findByIdAndDelete(foundSave._id);
 
-    res.sendStatus(204)
+    res.sendStatus(204);
   } catch (err) {
-    console.log(err)
+    console.log(err);
+    res.status(500).json({ message: "Server Error" });
   }
 }
-
 async function updateStars(req, res) {
   try {
-    const foundStars = await EventStars.findById(req.params.starsId)
-
-    if (!foundStars) {
-      return res.status(404).json({ message: 'Stars not Found' })
-    }
-
-    if (!foundStars.author.equals(req.user._id)) {
-      return res.status(403).json({ message: 'You are not Able to change this Stars' })
-    }
-    const updatedStars = await EventStars.findByIdAndUpdate(req.params.starsId, {
-      user: req.user._id,
+    const foundStars = await PlanStars.findOne({
       plan: req.params.planId,
-      stars: req.body.stars
-    }, { returnDocument: 'after', runValidators: true })
-    res.status(200).json(updatedStars)
+    });
+    if (!foundStars) {
+      return res.status(404).json({ message: "Stars not Found" });
+    }
+
+    if (!foundStars.owner.equals(req.user._id)) {
+      return res
+        .status(403)
+        .json({ message: "You are not Able to change this Stars" });
+    }
+    const updatedStars = await PlanStars.findByIdAndUpdate(
+      foundStars._id,
+      {
+        owner: req.user._id,
+        plan: req.params.planId,
+        stars: req.body.stars,
+      },
+      { returnDocument: "after", runValidators: true },
+    );
+    res.status(200).json(updatedStars);
   } catch (err) {
-    console.log(err)
+    console.log(err);
   }
 }
+
 module.exports = {
   createPlan,
   getAllPlans,

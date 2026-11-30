@@ -106,7 +106,7 @@ async function deleteOneEvent(req, res) {
 async function createSave(req, res) {
   try {
     const createdSave = await EventSave.create({
-      user: req.user._id,
+      owner: req.user._id,
       event: req.params.eventId,
     });
     res.status(201).json(createdSave);
@@ -117,7 +117,7 @@ async function createSave(req, res) {
 async function createStars(req, res) {
   try {
     const createdStars = await EventStars.create({
-      user: req.user._id,
+      owner: req.user._id,
       event: req.params.eventId,
       stars: req.body.stars,
     });
@@ -129,41 +129,45 @@ async function createStars(req, res) {
 
 async function deleteSave(req, res) {
   try {
-    const foundSave = await Save.findById(req.params.saveId);
+    const foundSave = await EventSave.findOne({
+      event: req.params.eventId,
+    });
 
     if (!foundSave) {
       return res.status(404).json({ message: "Save not Found" });
     }
 
-    if (!foundSave.author.equals(req.user._id)) {
+    if (!foundSave.owner.equals(req.user._id)) {
       return res
         .status(403)
         .json({ message: "You are not Able to delete this Save" });
     }
 
-    const deletedSave = await Save.findByIdAndDelete(req.params.saveId);
+    await EventSave.findByIdAndDelete(foundSave._id);
 
     res.sendStatus(204);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: "Server Error" });
   }
 }
 
 async function updateStars(req, res) {
   try {
-    const foundStars = await EventStars.findById(req.params.starsId);
-
+    const foundStars = await EventStars.findOne({
+      event: req.params.eventId,
+    });
     if (!foundStars) {
       return res.status(404).json({ message: "Stars not Found" });
     }
 
-    if (!foundStars.author.equals(req.user._id)) {
+    if (!foundStars.owner.equals(req.user._id)) {
       return res
         .status(403)
         .json({ message: "You are not Able to change this Stars" });
     }
     const updatedStars = await EventStars.findByIdAndUpdate(
-      req.params.starsId,
+      foundStars._id,
       {
         user: req.user._id,
         event: req.params.eventId,

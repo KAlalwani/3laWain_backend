@@ -14,4 +14,14 @@ router.put("/:planId", verifyToken, planController.updateOnePlan);
 
 router.delete("/:planId", verifyToken, planController.deleteOnePlan);
 
+router.post('/:planId/save', verifyToken, planController.createSave)
+
+router.post('/:planId/stars', verifyToken, planController.createStars)
+
+router.delete('/:planId/save', verifyToken, planController.deleteSave)
+
+router.put('/:planId/stars', verifyToken, planController.updateStars)
+
+
+
 module.exports = router;
