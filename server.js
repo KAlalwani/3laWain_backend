@@ -18,6 +18,7 @@ dns.setServers(['8.8.8.8', '8.8.4.4']);
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
 const eventRoutes = require('./routes/event.routes.js')
+const activityRoutes = require('./routes/activity.routes.js')
 
 
 
@@ -35,6 +36,7 @@ app.use(morgan('dev'))
 // Routes
 app.use('/auth',authRoutes)
 app.use('/events',eventRoutes)
+app.use('/activities',activityRoutes)
 
 
 
