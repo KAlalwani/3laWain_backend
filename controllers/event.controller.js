@@ -38,7 +38,9 @@ async function createEvent(req, res) {
 
 async function getAllEvents(req, res) {
   try {
-    const allEvents = await Event.find();
+    const allEvents = await Event.find()
+      .populate("locations")
+      .populate("activities");
     res.status(200).json(allEvents);
   } catch (err) {
     console.log(err);
@@ -47,7 +49,12 @@ async function getAllEvents(req, res) {
 
 async function getOneEvent(req, res) {
   try {
-    const oneEvent = await Event.findById(req.params.eventId);
+    const oneEvent = await Event.findById(req.params.eventId)
+      .populate("locations")
+      .populate({
+        path: "activities",
+        populate: { path: "menu" },
+      });
     if (!oneEvent) {
       return res.status(404).json({ message: "Event not Found" });
     }
@@ -96,7 +103,7 @@ async function deleteOneEvent(req, res) {
       return res.status(404).json({ message: "Event not Found" });
     }
 
-    const deletedEvent = await Event.findByIdAndDelete(req.params.eventId);
+    await Event.findByIdAndDelete(req.params.eventId);
 
     res.sendStatus(204);
   } catch (err) {

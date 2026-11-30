@@ -21,7 +21,7 @@ async function createComment(req, res) {
 
 async function getAllComments(req, res) {
   try {
-    const allComments = await Comment.find();
+    const allComments = await Comment.find().populate('owner').populate('activity');
     res.status(200).json(allComments);
   } catch (err) {
     console.log(err);
@@ -30,7 +30,7 @@ async function getAllComments(req, res) {
 
 async function getOneComment(req, res) {
   try {
-    const oneComment = await Comment.findById(req.params.commentId);
+    const oneComment = await Comment.findById(req.params.commentId).populate('owner').populate('activity');
     if (!oneComment) {
       return res.status(404).json({ message: "Comment not Found" });
     }

@@ -16,7 +16,7 @@ async function createActivity(req, res) {
     const newActivity = await Activity.create({
       name,
       menu,
-       startTime,
+      startTime,
       endTime,
       startDate,
       endDate,
@@ -32,7 +32,7 @@ async function createActivity(req, res) {
 
 async function getAllActivities(req, res) {
   try {
-    const allActivities = await Activity.find();
+    const allActivities = await Activity.find().populate('menu');
     res.status(200).json(allActivities);
   } catch (err) {
     console.log(err);
@@ -41,7 +41,7 @@ async function getAllActivities(req, res) {
 
 async function getOneActivity(req, res) {
   try {
-    const oneActivity = await Activity.findById(req.params.activityId);
+    const oneActivity = await Activity.findById(req.params.activityId).populate('menu');
     if (!oneActivity) {
       return res.status(404).json({ message: "Activity not Found" });
     }
