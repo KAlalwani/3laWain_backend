@@ -1,0 +1,13 @@
+$kind: collection
+description: ""
+variables:
+  - key: json_web_token_13i7
+    secret: true
+  - key: json_web_token_05zs
+    secret: true
+auth:
+  - id: 56e870e6-ae8b-48ba-8ad7-3f7b45eea322
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{json_web_token_05zs}}"

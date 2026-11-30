@@ -6,23 +6,31 @@ const activitySchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    time: {
+    startTime: {
       type: String,
       required: true,
     },
-    date: {
+    endTime: {
+      type: String,
+      required: true,
+    },
+    startDate: {
+      type: Date,
+      required: true,
+    },
+    endDate: {
       type: Date,
       required: true,
     },
     location: {
       type: String,
-      required: true,
+      // required: true,
     },
     menu: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Item",
-        required: true,
+        // required: true,
       },
     ],
     photo: {

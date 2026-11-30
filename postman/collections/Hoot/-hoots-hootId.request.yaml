@@ -1,0 +1,5 @@
+$kind: http-request
+name: /hoots/:hootId
+url: http://localhost:3000/hoots/6b053b8a5e4f65162fa6d4ca
+method: GET
+order: 4000

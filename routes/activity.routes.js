@@ -3,7 +3,7 @@ const verifyToken = require("../middleware/verifyToken");
 const activityController = require("../controllers/activity.controller")
 const commentRoutes = require("../routes/comment.routes")
 
-router.use("activityId/comments",commentRoutes)
+router.use(":activityId/comments",commentRoutes)
 
 
 router.post('/', verifyToken, activityController.createActivity)

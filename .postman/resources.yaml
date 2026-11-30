@@ -1,0 +1,6 @@
+workspace:
+  id: bfa13b42-aa27-4486-857b-d18dc609297c
+cloudResources:
+  collections:
+    ../postman/collections/Hoot: 60392282-2ef43c45-d2aa-4252-9dd6-2bb94523c316
+    ../postman/collections/3laWain: 60392282-0c1f2f85-aa9e-4220-826c-027fab16c4b2

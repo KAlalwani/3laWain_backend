@@ -1,0 +1,5 @@
+$kind: http-request
+name: /hoots/hootId
+url: http://localhost:3000/hoots/6b054972f41cc4802f8d5e38
+method: DELETE
+order: 6000

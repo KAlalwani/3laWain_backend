@@ -5,8 +5,8 @@ const plansRoutes = require("../routes/plan.routes")
 const activityRoutes = require("../routes/activity.routes")
 
 
-router.use("eventId/plans",plansRoutes)
-router.use("eventId/activity",activityRoutes)
+router.use("/:eventId/plans",plansRoutes)
+router.use("/:eventId/activities",activityRoutes)
 
 
 router.post('/', verifyToken, eventController.createEvent)
