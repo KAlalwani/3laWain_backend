@@ -4,21 +4,22 @@ const eventController = require('../controllers/event.controller')
 const plansRoutes = require("../routes/plan.routes")
 const activityRoutes = require("../routes/activity.routes")
 const locationsRoutes = require("../routes/location.routes")
+const adminOnly = require("../middleware/isAdmin")
 
 router.use("/:eventId/locations",locationsRoutes)
 router.use("/:eventId/plans",plansRoutes)
 router.use("/:eventId/activities",activityRoutes)
 
 
-router.post('/', verifyToken, eventController.createEvent)
+router.post('/', verifyToken, adminOnly, eventController.createEvent)
 
 router.get('/', eventController.getAllEvents)
 
 router.get('/:eventId', eventController.getOneEvent)
 
-router.put('/:eventId', verifyToken, eventController.updateOneEvent)
+router.put('/:eventId', verifyToken, adminOnly, eventController.updateOneEvent)
 
-router.delete('/:eventId', verifyToken, eventController.deleteOneEvent)
+router.delete('/:eventId', verifyToken, adminOnly, eventController.deleteOneEvent)
 
 router.post('/:eventId/save', verifyToken, eventController.createSave)
 

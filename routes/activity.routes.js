@@ -2,20 +2,21 @@ const router = require("express").Router({ mergeParams: true }); // lets you rea
 const verifyToken = require("../middleware/verifyToken");
 const activityController = require("../controllers/activity.controller")
 const commentRoutes = require("../routes/comment.routes")
-const itemRoutes = require("../routes/item.routes")
+const itemRoutes = require("../routes/item.routes");
+const adminOnly = require("../middleware/isAdmin");
 
 router.use("/:activityId/comments",commentRoutes)
 router.use("/:activityId/items",itemRoutes)
 
 
-router.post('/', verifyToken, activityController.createActivity)
+router.post('/', verifyToken, adminOnly, activityController.createActivity)
 
 router.get('/', activityController.getAllActivities)
 
 router.get('/:activityId', activityController.getOneActivity)
 
-router.put('/:activityId', verifyToken, activityController.updateOneActivity)
+router.put('/:activityId', verifyToken, adminOnly, activityController.updateOneActivity)
 
-router.delete('/:activityId', verifyToken, activityController.deleteOneActivity)
+router.delete('/:activityId', verifyToken, adminOnly, activityController.deleteOneActivity)
 
 module.exports = router;
