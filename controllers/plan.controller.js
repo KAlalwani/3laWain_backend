@@ -3,15 +3,15 @@ const PlanSave = require("../models/PlanSave")
 const PlanStars = require("../models/PlanStars")
 
 const planPopulate = [
-  { path: "onePlan", populate: [{ path: "locations" }, { path: "activities" }] },
+  { path: "oneEvent", populate: [{ path: "locations" }, { path: "activities" }] },
   { path: "activities" },
 ];
 
 async function createPlan(req, res) {
   try {
-    const { onePlan, activities, descriptions } = req.body;
+    const { oneEvent, activities, descriptions } = req.body;
     const newPlan = await Plan.create({
-      onePlan,
+      oneEvent,
       activities,
       descriptions,
       owner: req.user._id,
@@ -70,7 +70,7 @@ async function updateOnePlan(req, res) {
     const updatedPlan = await Plan.findByIdAndUpdate(
       req.params.planId,
       {
-        onePlan: req.body.onePlan,
+        oneEvent: req.body.oneEvent,
         activities: req.body.activities,
         descriptions: req.body.descriptions,
       },
@@ -101,6 +101,15 @@ async function deleteOnePlan(req, res) {
 }
 async function createSave(req, res) {
   try {
+    // check if the user already saved this plan
+    const foundSave = await PlanSave.findOne({
+      owner: req.user._id,
+      plan: req.params.planId
+    })
+    if (foundSave) {
+      return res.status(409).json({ message: "You have already saved this plan" })
+    }
+
     const createdSave = await PlanSave.create({
       owner: req.user._id,
       plan: req.params.planId
@@ -108,10 +117,20 @@ async function createSave(req, res) {
     res.status(201).json(createdSave)
   } catch (err) {
     console.log(err)
+    res.status(500).json({ message: err.message })
   }
 }
 async function createStars(req, res) {
   try {
+    // check if the user already rated this plan
+    const foundStars = await PlanStars.findOne({
+      owner: req.user._id,
+      plan: req.params.planId
+    })
+    if (foundStars) {
+      return res.status(409).json({ message: "You have already rated this plan" })
+    }
+
     const createdStars = await PlanStars.create({
       owner: req.user._id,
       plan: req.params.planId,
@@ -120,6 +139,7 @@ async function createStars(req, res) {
     res.status(201).json(createdStars)
   } catch (err) {
     console.log(err)
+    res.status(500).json({ message: err.message })
   }
 }
 
@@ -127,6 +147,7 @@ async function deleteSave(req, res) {
   try {
     const foundSave = await PlanSave.findOne({
       plan: req.params.planId,
+      owner: req.user._id,
     });
 
     if (!foundSave) {
@@ -151,6 +172,7 @@ async function updateStars(req, res) {
   try {
     const foundStars = await PlanStars.findOne({
       plan: req.params.planId,
+      owner: req.user._id,
     });
     if (!foundStars) {
       return res.status(404).json({ message: "Stars not Found" });
