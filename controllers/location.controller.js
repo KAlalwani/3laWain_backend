@@ -1,7 +1,13 @@
 const Location = require("../models/Location");
+const Event = require("../models/Event");
 
 async function createLocation(req, res) {
   try {
+    const event = await Event.findById(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+
     const {
       gps,
       instructions,
@@ -10,18 +16,30 @@ async function createLocation(req, res) {
       gps,
       instructions,
     });
+
+    // add the new location to the event
+    await Event.findByIdAndUpdate(req.params.eventId, {
+      $push: { locations: newLocation._id },
+    });
+
     res.status(201).json(newLocation);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
 async function getAllLocations(req, res) {
   try {
-    const allLocations = await Location.find();
-    res.status(200).json(allLocations);
+    // get only the locations of this event
+    const event = await Event.findById(req.params.eventId).populate("locations");
+    if (!event) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+    res.status(200).json(event.locations);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -35,6 +53,7 @@ async function getOneLocation(req, res) {
     res.status(200).json({ location: oneLocation });
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -56,6 +75,7 @@ async function updateOneLocation(req, res) {
   res.status(200).json(updatedLocation);
 } catch (err) {
   console.log(err);
+  res.status(500).json({ message: err.message });
 }
 }
 
@@ -67,11 +87,18 @@ async function deleteOneLocation(req, res) {
       return res.status(404).json({ message: "Location not Found" });
     }
 
-    const deletedLocation = await Location.findByIdAndDelete(req.params.locationId);
+    await Location.findByIdAndDelete(req.params.locationId);
+
+    // remove the location from any event that has it
+    await Event.updateMany(
+      { locations: req.params.locationId },
+      { $pull: { locations: req.params.locationId } },
+    );
 
     res.sendStatus(204);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 

@@ -33,6 +33,7 @@ async function createEvent(req, res) {
     res.status(201).json(newEvent);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -44,6 +45,7 @@ async function getAllEvents(req, res) {
     res.status(200).json(allEvents);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -62,6 +64,7 @@ async function getOneEvent(req, res) {
     res.status(200).json({ event: oneEvent });
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -92,6 +95,7 @@ async function updateOneEvent(req, res) {
     res.status(200).json(updatedEvent);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -108,6 +112,7 @@ async function deleteOneEvent(req, res) {
     res.sendStatus(204);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 async function createSave(req, res) {

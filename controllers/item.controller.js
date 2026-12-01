@@ -1,7 +1,13 @@
 const Item = require("../models/Item");
+const Activity = require("../models/Activity");
 
 async function createItem(req, res) {
   try {
+    const activity = await Activity.findById(req.params.activityId);
+    if (!activity) {
+      return res.status(404).json({ message: "Activity not Found" });
+    }
+
     const {
       name,
       description,
@@ -14,18 +20,30 @@ async function createItem(req, res) {
       price,
       isPopular,
     });
+
+    // add the new item to the activity menu
+    await Activity.findByIdAndUpdate(req.params.activityId, {
+      $push: { menu: newItem._id },
+    });
+
     res.status(201).json(newItem);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
 async function getAllItems(req, res) {
   try {
-    const allItems = await Item.find();
-    res.status(200).json(allItems);
+    // get only the items in this activity menu
+    const activity = await Activity.findById(req.params.activityId).populate("menu");
+    if (!activity) {
+      return res.status(404).json({ message: "Activity not Found" });
+    }
+    res.status(200).json(activity.menu);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -39,6 +57,7 @@ async function getOneItem(req, res) {
     res.status(200).json({ item: oneItem });
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -62,6 +81,7 @@ async function updateOneItem(req, res) {
     res.status(200).json(updatedItem);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -73,11 +93,18 @@ async function deleteOneItem(req, res) {
       return res.status(404).json({ message: "Item not Found" });
     }
 
-    const deletedItem = await Item.findByIdAndDelete(req.params.itemId);
+    await Item.findByIdAndDelete(req.params.itemId);
+
+    // remove the item from any activity menu that has it
+    await Activity.updateMany(
+      { menu: req.params.itemId },
+      { $pull: { menu: req.params.itemId } },
+    );
 
     res.sendStatus(204);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 

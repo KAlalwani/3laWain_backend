@@ -1,7 +1,13 @@
 const Activity = require("../models/Activity");
+const Event = require("../models/Event");
 
 async function createActivity(req, res) {
   try {
+    const event = await Event.findById(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+
     const {
       name,
       menu,
@@ -24,18 +30,33 @@ async function createActivity(req, res) {
       category,
       photo,
     });
+
+    // add the new activity to the event
+    await Event.findByIdAndUpdate(req.params.eventId, {
+      $push: { activities: newActivity._id },
+    });
+
     res.status(201).json(newActivity);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
 async function getAllActivities(req, res) {
   try {
-    const allActivities = await Activity.find().populate('menu');
-    res.status(200).json(allActivities);
+    // get only the activities of this event
+    const event = await Event.findById(req.params.eventId).populate({
+      path: "activities",
+      populate: { path: "menu" },
+    });
+    if (!event) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+    res.status(200).json(event.activities);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -49,6 +70,7 @@ async function getOneActivity(req, res) {
     res.status(200).json({ Activity: oneActivity });
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -78,6 +100,7 @@ async function updateOneActivity(req, res) {
     res.status(200).json(updatedActivity);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -90,11 +113,18 @@ async function deleteOneActivity(req, res) {
       return res.status(404).json({ message: "Activity not Found" });
     }
 
-    const deletedActivity = await Activity.findByIdAndDelete(req.params.activityId);
+    await Activity.findByIdAndDelete(req.params.activityId);
+
+    // remove the activity from any event that has it
+    await Event.updateMany(
+      { activities: req.params.activityId },
+      { $pull: { activities: req.params.activityId } },
+    );
 
     res.sendStatus(204);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
