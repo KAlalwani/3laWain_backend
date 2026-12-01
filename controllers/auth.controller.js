@@ -20,7 +20,7 @@ async function signUp(req, res) {
 
     res
       .status(201)
-      .json({ username: user.username, _id, roel: user.role, createdAt, updatedAt });
+      .json({ username: user.username, _id, role: user.role, createdAt, updatedAt });
   } catch (err) {
     console.log(err);
     if (err.name === "ValidationError") {
@@ -74,6 +74,7 @@ async function signIn(req, res) {
       user: {
         _id: user._id,
         username: user.username,
+        role: user.role,
       },
     });
   } catch (err) {
@@ -98,6 +99,7 @@ async function verifyUser(req, res) {
     return res.status(200).json({
         _id: user._id,
         username: user.username,
+        role: user.role,
     });
   } catch (err) {
     console.error(err);
