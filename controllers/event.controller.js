@@ -2,6 +2,15 @@ const Event = require("../models/Event");
 const EventStars = require("../models/EventStars");
 const EventSave = require("../models/EventSave");
 
+function getAverage(starsList) {
+  if (starsList.length === 0) return 0;
+  let total = 0;
+  for (const oneStar of starsList) {
+    total += oneStar.stars;
+  }
+  return Math.round((total / starsList.length) * 10) / 10;
+}
+
 async function createEvent(req, res) {
   try {
     const {
@@ -42,7 +51,19 @@ async function getAllEvents(req, res) {
     const allEvents = await Event.find()
       .populate("locations")
       .populate("activities");
-    res.status(200).json(allEvents);
+
+    // get all ratings once, then calculate the average for each event
+    const allStars = await EventStars.find();
+    const eventsWithStars = allEvents.map((event) => {
+      const eventStars = allStars.filter((s) => s.event.equals(event._id));
+      return {
+        ...event.toObject(),
+        averageStars: getAverage(eventStars),
+        starsCount: eventStars.length,
+      };
+    });
+
+    res.status(200).json(eventsWithStars);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -61,7 +82,16 @@ async function getOneEvent(req, res) {
       return res.status(404).json({ message: "Event not Found" });
     }
 
-    res.status(200).json({ event: oneEvent });
+    // calculate the average rating of this event
+    const eventStars = await EventStars.find({ event: oneEvent._id });
+
+    res.status(200).json({
+      event: {
+        ...oneEvent.toObject(),
+        averageStars: getAverage(eventStars),
+        starsCount: eventStars.length,
+      },
+    });
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -218,7 +248,24 @@ async function updateStars(req, res) {
   }
 }
 
+// get all the events that the logged in user saved
+async function getSavedEvents(req, res) {
+  try {
+    const mySaves = await EventSave.find({ owner: req.user._id }).populate(
+      "event",
+    );
+    const savedEvents = mySaves
+      .map((save) => save.event)
+      .filter((event) => event !== null); // skip events that were deleted
+    res.status(200).json(savedEvents);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: err.message });
+  }
+}
+
 module.exports = {
+  getSavedEvents,
   createEvent,
   getAllEvents,
   getOneEvent,

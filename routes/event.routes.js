@@ -1,35 +1,40 @@
 const router = require("express").Router();
 const verifyToken = require("../middleware/verifyToken");
-const eventController = require('../controllers/event.controller')
-const plansRoutes = require("../routes/plan.routes")
-const activityRoutes = require("../routes/activity.routes")
-const locationsRoutes = require("../routes/location.routes")
-const adminOnly = require("../middleware/isAdmin")
+const eventController = require("../controllers/event.controller");
+const plansRoutes = require("../routes/plan.routes");
+const activityRoutes = require("../routes/activity.routes");
+const locationsRoutes = require("../routes/location.routes");
+const adminOnly = require("../middleware/isAdmin");
+const planController = require("../controllers/plan.controller");
 
-router.use("/:eventId/locations",locationsRoutes)
-router.use("/:eventId/plans",plansRoutes)
-router.use("/:eventId/activities",activityRoutes)
+router.get("/saved", verifyToken, eventController.getSavedEvents);
+router.get("/saved-plans", verifyToken, planController.getSavedPlans);
 
+router.use("/:eventId/locations", locationsRoutes);
+router.use("/:eventId/plans", plansRoutes);
+router.use("/:eventId/activities", activityRoutes);
 
-router.post('/', verifyToken, adminOnly, eventController.createEvent)
+router.post("/", verifyToken, adminOnly, eventController.createEvent);
 
-router.get('/', eventController.getAllEvents)
+router.get("/", eventController.getAllEvents);
 
-router.get('/:eventId', eventController.getOneEvent)
+router.get("/:eventId", eventController.getOneEvent);
 
-router.put('/:eventId', verifyToken, adminOnly, eventController.updateOneEvent)
+router.put("/:eventId", verifyToken, adminOnly, eventController.updateOneEvent);
 
-router.delete('/:eventId', verifyToken, adminOnly, eventController.deleteOneEvent)
+router.delete(
+  "/:eventId",
+  verifyToken,
+  adminOnly,
+  eventController.deleteOneEvent,
+);
 
-router.post('/:eventId/save', verifyToken, eventController.createSave)
+router.post("/:eventId/save", verifyToken, eventController.createSave);
 
-router.post('/:eventId/stars', verifyToken, eventController.createStars)
+router.post("/:eventId/stars", verifyToken, eventController.createStars);
 
-router.delete('/:eventId/save', verifyToken, eventController.deleteSave)
+router.delete("/:eventId/save", verifyToken, eventController.deleteSave);
 
-router.put('/:eventId/stars', verifyToken, eventController.updateStars)
-
-
-
+router.put("/:eventId/stars", verifyToken, eventController.updateStars);
 
 module.exports = router;

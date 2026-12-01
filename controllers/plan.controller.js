@@ -2,6 +2,15 @@ const Plan = require("../models/Plan");
 const PlanSave = require("../models/PlanSave");
 const PlanStars = require("../models/PlanStars");
 
+function getAverage(starsList) {
+  if (starsList.length === 0) return 0;
+  let total = 0;
+  for (const oneStar of starsList) {
+    total += oneStar.stars;
+  }
+  return Math.round((total / starsList.length) * 10) / 10;
+}
+
 const planPopulate = [
   {
     path: "oneEvent",
@@ -31,7 +40,20 @@ async function getAllPlans(req, res) {
     const allPlans = await Plan.find({ oneEvent: req.params.eventId }).populate(
       planPopulate,
     );
-    res.status(200).json(allPlans);
+
+    // get the ratings of these plans, then calculate the average for each plan
+    const planIds = allPlans.map((plan) => plan._id);
+    const allStars = await PlanStars.find({ plan: { $in: planIds } });
+    const plansWithStars = allPlans.map((plan) => {
+      const planStars = allStars.filter((s) => s.plan.equals(plan._id));
+      return {
+        ...plan.toObject(),
+        averageStars: getAverage(planStars),
+        starsCount: planStars.length,
+      };
+    });
+
+    res.status(200).json(plansWithStars);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: "Something went wrong" });
@@ -63,7 +85,16 @@ async function getOnePlan(req, res) {
       return res.status(404).json({ message: "Plan not Found" });
     }
 
-    res.status(200).json({ plan: onePlan });
+    // calculate the average rating of this plan
+    const planStars = await PlanStars.find({ plan: onePlan._id });
+
+    res.status(200).json({
+      plan: {
+        ...onePlan.toObject(),
+        averageStars: getAverage(planStars),
+        starsCount: planStars.length,
+      },
+    });
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: "Something went wrong" });
@@ -227,7 +258,25 @@ async function updateStars(req, res) {
   }
 }
 
+// get all the plans that the logged in user saved
+async function getSavedPlans(req, res) {
+  try {
+    const mySaves = await PlanSave.find({ owner: req.user._id }).populate({
+      path: "plan",
+      populate: { path: "oneEvent" },
+    });
+    const savedPlans = mySaves
+      .map((save) => save.plan)
+      .filter((plan) => plan !== null); // skip plans that were deleted
+    res.status(200).json(savedPlans);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: err.message });
+  }
+}
+
 module.exports = {
+  getSavedPlans,
   createPlan,
   getAllPlans,
   getMyPlans,
