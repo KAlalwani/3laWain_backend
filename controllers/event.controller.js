@@ -200,7 +200,7 @@ async function updateStars(req, res) {
     const updatedStars = await EventStars.findByIdAndUpdate(
       foundStars._id,
       {
-        user: req.user._id,
+        owner: req.user._id,
         event: req.params.eventId,
         stars: req.body.stars,
       },
@@ -209,6 +209,7 @@ async function updateStars(req, res) {
     res.status(200).json(updatedStars);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
