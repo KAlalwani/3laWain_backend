@@ -112,6 +112,16 @@ async function deleteOneEvent(req, res) {
 }
 async function createSave(req, res) {
   try {
+    const foundSave = await EventSave.findOne({
+      owner: req.user._id,
+      event: req.params.eventId,
+    });
+    if (foundSave) {
+      return res
+        .status(409)
+        .json({ message: "You have already saved this event" });
+    }
+
     const createdSave = await EventSave.create({
       owner: req.user._id,
       event: req.params.eventId,
@@ -119,10 +129,21 @@ async function createSave(req, res) {
     res.status(201).json(createdSave);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 async function createStars(req, res) {
   try {
+    const foundStars = await EventStars.findOne({
+      owner: req.user._id,
+      event: req.params.eventId,
+    });
+    if (foundStars) {
+      return res
+        .status(409)
+        .json({ message: "You have already rated this event" });
+    }
+
     const createdStars = await EventStars.create({
       owner: req.user._id,
       event: req.params.eventId,
@@ -131,6 +152,7 @@ async function createStars(req, res) {
     res.status(201).json(createdStars);
   } catch (err) {
     console.log(err);
+    res.status(500).json({ message: err.message });
   }
 }
 
@@ -138,6 +160,7 @@ async function deleteSave(req, res) {
   try {
     const foundSave = await EventSave.findOne({
       event: req.params.eventId,
+      owner: req.user._id,
     });
 
     if (!foundSave) {
@@ -163,6 +186,7 @@ async function updateStars(req, res) {
   try {
     const foundStars = await EventStars.findOne({
       event: req.params.eventId,
+      owner: req.user._id,
     });
     if (!foundStars) {
       return res.status(404).json({ message: "Stars not Found" });
