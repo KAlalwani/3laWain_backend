@@ -197,7 +197,10 @@ async function getMyStars(req, res) {
       owner: req.user._id,
       event: req.params.eventId,
     });
-    res.status(200).json({ stars: stars?.stars || 0 });
+    res.status(200).json({
+      stars: stars?.stars ?? 0,
+      hasRated: Boolean(stars),
+    });
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
