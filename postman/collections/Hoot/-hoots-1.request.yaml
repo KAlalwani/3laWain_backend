@@ -1,8 +1,0 @@
-$kind: http-request
-name: /hoots
-url: http://localhost:3000/hoots
-method: GET
-body:
-  type: json
-  content: ""
-order: 3000
