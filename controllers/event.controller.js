@@ -1,15 +1,8 @@
 const Event = require("../models/Event");
 const EventStars = require("../models/EventStars");
 const EventSave = require("../models/EventSave");
-
-function getAverage(starsList) {
-  if (starsList.length === 0) return 0;
-  let total = 0;
-  for (const oneStar of starsList) {
-    total += oneStar.stars;
-  }
-  return Math.round((total / starsList.length) * 10) / 10;
-}
+const calculateAverage = require("../utils/rating");
+const { removeUploadedPhotos } = require("../middleware/uploadPhotos");
 
 async function createEvent(req, res) {
   try {
@@ -24,7 +17,6 @@ async function createEvent(req, res) {
       price,
       activities,
       accommodations,
-      photo,
     } = req.body;
     const newEvent = await Event.create({
       title,
@@ -37,10 +29,14 @@ async function createEvent(req, res) {
       price,
       activities,
       accommodations,
-      photo,
+      photo: [
+        ...(req.body.photo || []),
+        ...(req.files || []).map((file) => `/uploads/${file.filename}`),
+      ],
     });
     res.status(201).json(newEvent);
   } catch (err) {
+    await removeUploadedPhotos(req.files);
     console.log(err);
     res.status(500).json({ message: err.message });
   }
@@ -58,7 +54,7 @@ async function getAllEvents(req, res) {
       const eventStars = allStars.filter((s) => s.event.equals(event._id));
       return {
         ...event.toObject(),
-        averageStars: getAverage(eventStars),
+        averageStars: calculateAverage(eventStars),
         starsCount: eventStars.length,
       };
     });
@@ -88,7 +84,7 @@ async function getOneEvent(req, res) {
     res.status(200).json({
       event: {
         ...oneEvent.toObject(),
-        averageStars: getAverage(eventStars),
+        averageStars: calculateAverage(eventStars),
         starsCount: eventStars.length,
       },
     });
@@ -118,12 +114,16 @@ async function updateOneEvent(req, res) {
         price: req.body.price,
         activities: req.body.activities,
         accommodations: req.body.accommodations,
-        photo: req.body.photo,
+        photo: [
+          ...(req.body.photo || []),
+          ...(req.files || []).map((file) => `/uploads/${file.filename}`),
+        ],
       },
       { returnDocument: "after", runValidators: true },
     );
     res.status(200).json(updatedEvent);
   } catch (err) {
+    await removeUploadedPhotos(req.files);
     console.log(err);
     res.status(500).json({ message: err.message });
   }
@@ -279,7 +279,7 @@ async function getSavedEvents(req, res) {
       const eventStars = allStars.filter((star) => star.event.equals(event._id));
       return {
         ...event.toObject(),
-        averageStars: getAverage(eventStars),
+        averageStars: calculateAverage(eventStars),
         starsCount: eventStars.length,
       };
     });

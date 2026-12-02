@@ -5,6 +5,7 @@ const plansRoutes = require("../routes/plan.routes");
 const activityRoutes = require("../routes/activity.routes");
 const locationsRoutes = require("../routes/location.routes");
 const adminOnly = require("../middleware/isAdmin");
+const uploadPhotos = require("../middleware/uploadPhotos");
 const planController = require("../controllers/plan.controller");
 const commentController = require("../controllers/comment.controller");
 
@@ -18,13 +19,25 @@ router.use("/:eventId/locations", locationsRoutes);
 router.use("/:eventId/plans", plansRoutes);
 router.use("/:eventId/activities", activityRoutes);
 
-router.post("/", verifyToken, adminOnly, eventController.createEvent);
+router.post(
+  "/",
+  verifyToken,
+  adminOnly,
+  uploadPhotos,
+  eventController.createEvent,
+);
 
 router.get("/", eventController.getAllEvents);
 
 router.get("/:eventId", eventController.getOneEvent);
 
-router.put("/:eventId", verifyToken, adminOnly, eventController.updateOneEvent);
+router.put(
+  "/:eventId",
+  verifyToken,
+  adminOnly,
+  uploadPhotos,
+  eventController.updateOneEvent,
+);
 
 router.delete(
   "/:eventId",

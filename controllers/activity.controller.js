@@ -1,5 +1,6 @@
 const Activity = require("../models/Activity");
 const Event = require("../models/Event");
+const { removeUploadedPhotos } = require("../middleware/uploadPhotos");
 
 async function createActivity(req, res) {
   try {
@@ -17,7 +18,6 @@ async function createActivity(req, res) {
       endDate,
       location,
       category,
-      photo,
     } = req.body;
     const newActivity = await Activity.create({
       name,
@@ -28,7 +28,10 @@ async function createActivity(req, res) {
       endDate,
       location,
       category,
-      photo,
+      photo: [
+        ...(req.body.photo || []),
+        ...(req.files || []).map((file) => `/uploads/${file.filename}`),
+      ],
     });
 
     // add the new activity to the event
@@ -36,8 +39,9 @@ async function createActivity(req, res) {
       $push: { activities: newActivity._id },
     });
 
-    res.status(201).json(newActivity);
+    return res.status(201).json(newActivity);
   } catch (err) {
+    await removeUploadedPhotos(req.files);
     console.log(err);
     res.status(500).json({ message: err.message });
   }
@@ -53,7 +57,7 @@ async function getAllActivities(req, res) {
     if (!event) {
       return res.status(404).json({ message: "Event not Found" });
     }
-    res.status(200).json(event.activities);
+    return res.status(200).json(event.activities);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -62,12 +66,14 @@ async function getAllActivities(req, res) {
 
 async function getOneActivity(req, res) {
   try {
-    const oneActivity = await Activity.findById(req.params.activityId).populate('menu');
+    const oneActivity = await Activity.findById(req.params.activityId).populate(
+      "menu",
+    );
     if (!oneActivity) {
       return res.status(404).json({ message: "Activity not Found" });
     }
 
-    res.status(200).json({ Activity: oneActivity });
+    return res.status(200).json({ Activity: oneActivity });
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -93,12 +99,16 @@ async function updateOneActivity(req, res) {
         endDate: req.body.endDate,
         location: req.body.location,
         category: req.body.category,
-        photo: req.body.photo,
+        photo: [
+          ...(req.body.photo || []),
+          ...(req.files || []).map((file) => `/uploads/${file.filename}`),
+        ],
       },
       { returnDocument: "after", runValidators: true },
     );
-    res.status(200).json(updatedActivity);
+    return res.status(200).json(updatedActivity);
   } catch (err) {
+    await removeUploadedPhotos(req.files);
     console.log(err);
     res.status(500).json({ message: err.message });
   }
@@ -121,7 +131,7 @@ async function deleteOneActivity(req, res) {
       { $pull: { activities: req.params.activityId } },
     );
 
-    res.sendStatus(204);
+    return res.sendStatus(204);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });

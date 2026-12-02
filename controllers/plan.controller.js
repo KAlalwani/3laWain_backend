@@ -1,15 +1,7 @@
 const Plan = require("../models/Plan");
 const PlanSave = require("../models/PlanSave");
 const PlanStars = require("../models/PlanStars");
-
-function getAverage(starsList) {
-  if (starsList.length === 0) return 0;
-  let total = 0;
-  for (const oneStar of starsList) {
-    total += oneStar.stars;
-  }
-  return Math.round((total / starsList.length) * 10) / 10;
-}
+const calculateAverage = require("../utils/rating");
 
 async function addRatings(plans) {
   const planIds = plans.map((plan) => plan._id);
@@ -19,7 +11,7 @@ async function addRatings(plans) {
     const planStars = allStars.filter((star) => star.plan.equals(plan._id));
     return {
       ...plan.toObject(),
-      averageStars: getAverage(planStars),
+      averageStars: calculateAverage(planStars),
       starsCount: planStars.length,
     };
   });
@@ -94,7 +86,7 @@ async function getOnePlan(req, res) {
     res.status(200).json({
       plan: {
         ...onePlan.toObject(),
-        averageStars: getAverage(planStars),
+        averageStars: calculateAverage(planStars),
         starsCount: planStars.length,
       },
     });
@@ -282,7 +274,7 @@ async function getSavedPlans(req, res) {
   try {
     const mySaves = await PlanSave.find({ owner: req.user._id }).populate({
       path: "plan",
-      populate: { path: "oneEvent" },
+      populate: [{ path: "oneEvent" }, { path: "activities" }],
     });
     const savedPlans = mySaves
       .map((save) => save.plan)

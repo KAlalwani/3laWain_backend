@@ -8,12 +8,7 @@ async function createItem(req, res) {
       return res.status(404).json({ message: "Activity not Found" });
     }
 
-    const {
-      name,
-      description,
-      price,
-      isPopular,
-    } = req.body;
+    const { name, description, price, isPopular } = req.body;
     const newItem = await Item.create({
       name,
       description,
@@ -26,7 +21,7 @@ async function createItem(req, res) {
       $push: { menu: newItem._id },
     });
 
-    res.status(201).json(newItem);
+    return res.status(201).json(newItem);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -36,11 +31,13 @@ async function createItem(req, res) {
 async function getAllItems(req, res) {
   try {
     // get only the items in this activity menu
-    const activity = await Activity.findById(req.params.activityId).populate("menu");
+    const activity = await Activity.findById(req.params.activityId).populate(
+      "menu",
+    );
     if (!activity) {
       return res.status(404).json({ message: "Activity not Found" });
     }
-    res.status(200).json(activity.menu);
+    return res.status(200).json(activity.menu);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -54,7 +51,7 @@ async function getOneItem(req, res) {
       return res.status(404).json({ message: "Item not Found" });
     }
 
-    res.status(200).json({ item: oneItem });
+    return res.status(200).json({ item: oneItem });
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -78,7 +75,7 @@ async function updateOneItem(req, res) {
       },
       { returnDocument: "after", runValidators: true },
     );
-    res.status(200).json(updatedItem);
+    return res.status(200).json(updatedItem);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -101,7 +98,7 @@ async function deleteOneItem(req, res) {
       { $pull: { menu: req.params.itemId } },
     );
 
-    res.sendStatus(204);
+    return res.sendStatus(204);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });

@@ -1,5 +1,6 @@
 // imports
 const dns = require("node:dns");
+const path = require("node:path");
 const express = require("express"); //importing express package
 const app = express(); // creates a express application
 const dotenv = require("dotenv").config(); //this allows me to use my .env values in this file
@@ -27,6 +28,7 @@ app.use(
 );
 app.use(express.json());
 app.use(morgan("dev"));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Routes
 app.use("/auth", authRoutes);
