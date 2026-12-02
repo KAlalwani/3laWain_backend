@@ -30,6 +30,18 @@ async function getAllComments(req, res) {
   }
 }
 
+async function getMyComments(req, res) {
+  try {
+    const comments = await Comment.find({ owner: req.user._id })
+      .populate("activity")
+      .sort({ createdAt: -1 });
+    res.status(200).json(comments);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: err.message });
+  }
+}
+
 async function getOneComment(req, res) {
   try {
     const oneComment = await Comment.findById(req.params.commentId).populate('owner').populate('activity');
@@ -97,6 +109,7 @@ async function deleteOneComment(req, res) {
 module.exports = {
   createComment,
   getAllComments,
+  getMyComments,
   getOneComment,
   updateOneComment,
   deleteOneComment,

@@ -6,9 +6,12 @@ const activityRoutes = require("../routes/activity.routes");
 const locationsRoutes = require("../routes/location.routes");
 const adminOnly = require("../middleware/isAdmin");
 const planController = require("../controllers/plan.controller");
+const commentController = require("../controllers/comment.controller");
 
 router.get("/saved", verifyToken, eventController.getSavedEvents);
 router.get("/saved-plans", verifyToken, planController.getSavedPlans);
+router.get("/my-plans", verifyToken, planController.getMyPlans);
+router.get("/my-comments", verifyToken, commentController.getMyComments);
 
 router.use("/:eventId/locations", locationsRoutes);
 router.use("/:eventId/plans", plansRoutes);
