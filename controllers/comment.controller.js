@@ -1,4 +1,5 @@
 const Comment = require("../models/Comment");
+const User = require("../models/User");
 const Event = require("../models/Event");
 
 async function createComment(req, res) {
@@ -131,8 +132,10 @@ async function deleteOneComment(req, res) {
       return res.status(404).json({ message: "Comment not Found" });
     }
 
-    // only the owner can delete the comment
-    if (!foundComment.owner.equals(req.user._id)) {
+    // only the owner or an admin can delete the comment
+    const currentUser = await User.findById(req.user._id);
+    const isAdmin = currentUser?.role === "admin";
+    if (!foundComment.owner.equals(req.user._id) && !isAdmin) {
       return res
         .status(403)
         .json({ message: "You are not Able to delete this Comment" });
