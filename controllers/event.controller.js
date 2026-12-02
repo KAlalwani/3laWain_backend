@@ -270,7 +270,18 @@ async function getSavedEvents(req, res) {
     const savedEvents = mySaves
       .map((save) => save.event)
       .filter((event) => event !== null); // skip events that were deleted
-    res.status(200).json(savedEvents);
+    const eventIds = savedEvents.map((event) => event._id);
+    const allStars = await EventStars.find({ event: { $in: eventIds } });
+    const savedEventsWithStars = savedEvents.map((event) => {
+      const eventStars = allStars.filter((star) => star.event.equals(event._id));
+      return {
+        ...event.toObject(),
+        averageStars: getAverage(eventStars),
+        starsCount: eventStars.length,
+      };
+    });
+
+    res.status(200).json(savedEventsWithStars);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
