@@ -5,6 +5,7 @@ const plansRoutes = require("../routes/plan.routes");
 const activityRoutes = require("../routes/activity.routes");
 const locationsRoutes = require("../routes/location.routes");
 const adminOnly = require("../middleware/isAdmin");
+const usersOnly = require("../middleware/isNotAdmin");
 const uploadPhotos = require("../middleware/uploadPhotos");
 const planController = require("../controllers/plan.controller");
 const commentController = require("../controllers/comment.controller");
@@ -46,12 +47,12 @@ router.delete(
   eventController.deleteOneEvent,
 );
 
-router.post("/:eventId/save", verifyToken, eventController.createSave);
+router.post("/:eventId/save", verifyToken, usersOnly, eventController.createSave);
 
-router.post("/:eventId/stars", verifyToken, eventController.createStars);
+router.post("/:eventId/stars", verifyToken, usersOnly, eventController.createStars);
 
 router.delete("/:eventId/save", verifyToken, eventController.deleteSave);
 
-router.put("/:eventId/stars", verifyToken, eventController.updateStars);
+router.put("/:eventId/stars", verifyToken, usersOnly, eventController.updateStars);
 
 module.exports = router;
