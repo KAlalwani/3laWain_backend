@@ -3,6 +3,9 @@ const verifyToken = require("../middleware/verifyToken");
 const locationController = require('../controllers/location.controller');
 const adminOnly = require("../middleware/isAdmin");
 
+router.get('/available', locationController.getAvailableLocations)
+router.post('/attach/:locationId', verifyToken, adminOnly, locationController.addExistingLocation)
+
 router.post('/', verifyToken, adminOnly, locationController.createLocation)
 
 router.get('/', locationController.getAllLocations)

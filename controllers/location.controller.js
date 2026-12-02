@@ -9,10 +9,12 @@ async function createLocation(req, res) {
     }
 
     const {
+      name,
       gps,
       instructions,
     } = req.body;
     const newLocation = await Location.create({
+      name,
       gps,
       instructions,
     });
@@ -23,6 +25,46 @@ async function createLocation(req, res) {
     });
 
     res.status(201).json(newLocation);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: err.message });
+  }
+}
+
+async function getAvailableLocations(req, res) {
+  try {
+    const event = await Event.findById(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+
+    const locations = await Location.find({
+      _id: { $nin: event.locations },
+    });
+    res.status(200).json(locations);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: err.message });
+  }
+}
+
+async function addExistingLocation(req, res) {
+  try {
+    const event = await Event.findById(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
+
+    const location = await Location.findById(req.params.locationId);
+    if (!location) {
+      return res.status(404).json({ message: "Location not Found" });
+    }
+
+    await Event.findByIdAndUpdate(req.params.eventId, {
+      $addToSet: { locations: location._id },
+    });
+
+    res.status(200).json(location);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
@@ -67,6 +109,7 @@ async function updateOneLocation(req, res) {
     const updatedLocation = await Location.findByIdAndUpdate(
       req.params.locationId,
       {
+        name: req.body.name,
         gps: req.body.gps,
         instructions: req.body.instructions,
       },
@@ -81,19 +124,19 @@ async function updateOneLocation(req, res) {
 
 async function deleteOneLocation(req, res) {
   try {
-    const foundLocation = await Location.findById(req.params.locationId);
+    const event = await Event.findById(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not Found" });
+    }
 
-    if (!foundLocation) {
+    const location = await Location.findById(req.params.locationId);
+    if (!location) {
       return res.status(404).json({ message: "Location not Found" });
     }
 
-    await Location.findByIdAndDelete(req.params.locationId);
-
-    // remove the location from any event that has it
-    await Event.updateMany(
-      { locations: req.params.locationId },
-      { $pull: { locations: req.params.locationId } },
-    );
+    await Event.findByIdAndUpdate(req.params.eventId, {
+      $pull: { locations: location._id },
+    });
 
     res.sendStatus(204);
   } catch (err) {
@@ -104,6 +147,8 @@ async function deleteOneLocation(req, res) {
 
 module.exports = {
   createLocation,
+  getAvailableLocations,
+  addExistingLocation,
   getAllLocations,
   getOneLocation,
   updateOneLocation,
