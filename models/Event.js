@@ -36,6 +36,10 @@ const eventSchema = new mongoose.Schema(
         required: true,
         min:0
     },
+    priceLabel: {
+        type: String,
+        trim: true,
+    },
     activities:[{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Activity',

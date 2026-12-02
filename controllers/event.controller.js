@@ -16,6 +16,7 @@ async function createEvent(req, res) {
       startTime,
       endTime,
       price,
+      priceLabel,
       activities,
       accommodations,
     } = req.body;
@@ -28,6 +29,7 @@ async function createEvent(req, res) {
       startTime,
       endTime,
       price,
+      priceLabel,
       activities,
       accommodations,
       photo: getPhotoOrder(req),
@@ -110,6 +112,7 @@ async function updateOneEvent(req, res) {
         startTime: req.body.startTime,
         endTime: req.body.endTime,
         price: req.body.price,
+        priceLabel: req.body.priceLabel,
         activities: req.body.activities,
         accommodations: req.body.accommodations,
         photo: getPhotoOrder(req),
