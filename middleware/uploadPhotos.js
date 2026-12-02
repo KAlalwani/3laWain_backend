@@ -4,6 +4,7 @@ const path = require("node:path");
 const multer = require("multer");
 
 const uploadsDirectory = path.join(__dirname, "..", "uploads");
+const maxPhotoSizeMegabytes = 20;
 const extensionsByMimeType = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
@@ -24,7 +25,7 @@ const upload = multer({
     },
   }),
   limits: {
-    fileSize: 5 * 1024 * 1024,
+    fileSize: maxPhotoSizeMegabytes * 1024 * 1024,
     files: 10,
   },
   fileFilter: (_req, file, callback) => {
@@ -59,7 +60,11 @@ function uploadPhotos(req, res, next) {
       await removeUploadedPhotos(req.files);
       const status =
         error.statusCode || (error instanceof multer.MulterError ? 400 : 500);
-      return res.status(status).json({ message: error.message });
+      const message =
+        error.code === "LIMIT_FILE_SIZE"
+          ? `Each photo must be ${maxPhotoSizeMegabytes} MB or smaller.`
+          : error.message;
+      return res.status(status).json({ message });
     }
 
     if (typeof req.body?.payload === "string") {
