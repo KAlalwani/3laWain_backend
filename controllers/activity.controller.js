@@ -1,5 +1,6 @@
 const Activity = require("../models/Activity");
 const Event = require("../models/Event");
+const getPhotoOrder = require("../utils/photoOrder");
 const { removeUploadedPhotos } = require("../middleware/uploadPhotos");
 
 async function createActivity(req, res) {
@@ -28,10 +29,7 @@ async function createActivity(req, res) {
       endDate,
       location,
       category,
-      photo: [
-        ...(req.body.photo || []),
-        ...(req.files || []).map((file) => `/uploads/${file.filename}`),
-      ],
+      photo: getPhotoOrder(req),
     });
 
     // add the new activity to the event
@@ -43,7 +41,7 @@ async function createActivity(req, res) {
   } catch (err) {
     await removeUploadedPhotos(req.files);
     console.log(err);
-    res.status(500).json({ message: err.message });
+    res.status(err.statusCode || 500).json({ message: err.message });
   }
 }
 
@@ -99,10 +97,7 @@ async function updateOneActivity(req, res) {
         endDate: req.body.endDate,
         location: req.body.location,
         category: req.body.category,
-        photo: [
-          ...(req.body.photo || []),
-          ...(req.files || []).map((file) => `/uploads/${file.filename}`),
-        ],
+        photo: getPhotoOrder(req),
       },
       { returnDocument: "after", runValidators: true },
     );
@@ -110,7 +105,7 @@ async function updateOneActivity(req, res) {
   } catch (err) {
     await removeUploadedPhotos(req.files);
     console.log(err);
-    res.status(500).json({ message: err.message });
+    res.status(err.statusCode || 500).json({ message: err.message });
   }
 }
 

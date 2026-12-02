@@ -2,6 +2,7 @@ const Event = require("../models/Event");
 const EventStars = require("../models/EventStars");
 const EventSave = require("../models/EventSave");
 const calculateAverage = require("../utils/rating");
+const getPhotoOrder = require("../utils/photoOrder");
 const { removeUploadedPhotos } = require("../middleware/uploadPhotos");
 
 async function createEvent(req, res) {
@@ -29,16 +30,13 @@ async function createEvent(req, res) {
       price,
       activities,
       accommodations,
-      photo: [
-        ...(req.body.photo || []),
-        ...(req.files || []).map((file) => `/uploads/${file.filename}`),
-      ],
+      photo: getPhotoOrder(req),
     });
     res.status(201).json(newEvent);
   } catch (err) {
     await removeUploadedPhotos(req.files);
     console.log(err);
-    res.status(500).json({ message: err.message });
+    res.status(err.statusCode || 500).json({ message: err.message });
   }
 }
 
@@ -114,10 +112,7 @@ async function updateOneEvent(req, res) {
         price: req.body.price,
         activities: req.body.activities,
         accommodations: req.body.accommodations,
-        photo: [
-          ...(req.body.photo || []),
-          ...(req.files || []).map((file) => `/uploads/${file.filename}`),
-        ],
+        photo: getPhotoOrder(req),
       },
       { returnDocument: "after", runValidators: true },
     );
@@ -125,7 +120,7 @@ async function updateOneEvent(req, res) {
   } catch (err) {
     await removeUploadedPhotos(req.files);
     console.log(err);
-    res.status(500).json({ message: err.message });
+    res.status(err.statusCode || 500).json({ message: err.message });
   }
 }
 
