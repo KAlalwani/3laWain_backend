@@ -12,6 +12,7 @@ router.get("/saved", verifyToken, eventController.getSavedEvents);
 router.get("/saved-plans", verifyToken, planController.getSavedPlans);
 router.get("/my-plans", verifyToken, planController.getMyPlans);
 router.get("/my-comments", verifyToken, commentController.getMyComments);
+router.get("/:eventId/stars/mine", verifyToken, eventController.getMyStars);
 
 router.use("/:eventId/locations", locationsRoutes);
 router.use("/:eventId/plans", plansRoutes);

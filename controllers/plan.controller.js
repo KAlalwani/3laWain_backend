@@ -203,6 +203,19 @@ async function createStars(req, res) {
   }
 }
 
+async function getMyStars(req, res) {
+  try {
+    const stars = await PlanStars.findOne({
+      owner: req.user._id,
+      plan: req.params.planId,
+    });
+    res.status(200).json({ stars: stars?.stars || 0 });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: err.message });
+  }
+}
+
 async function deleteSave(req, res) {
   try {
     const foundSave = await PlanSave.findOne({
@@ -287,5 +300,6 @@ module.exports = {
   createSave,
   deleteSave,
   createStars,
+  getMyStars,
   updateStars,
 };

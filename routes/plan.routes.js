@@ -8,6 +8,8 @@ router.get("/", planController.getAllPlans);
 
 router.get("/mine", verifyToken, planController.getMyPlans);
 
+router.get("/:planId/stars/mine", verifyToken, planController.getMyStars);
+
 router.get("/:planId", planController.getOnePlan);
 
 router.put("/:planId", verifyToken, planController.updateOnePlan);
