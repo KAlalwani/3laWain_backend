@@ -11,6 +11,20 @@ function getAverage(starsList) {
   return Math.round((total / starsList.length) * 10) / 10;
 }
 
+async function addRatings(plans) {
+  const planIds = plans.map((plan) => plan._id);
+  const allStars = await PlanStars.find({ plan: { $in: planIds } });
+
+  return plans.map((plan) => {
+    const planStars = allStars.filter((star) => star.plan.equals(plan._id));
+    return {
+      ...plan.toObject(),
+      averageStars: getAverage(planStars),
+      starsCount: planStars.length,
+    };
+  });
+}
+
 const planPopulate = [
   {
     path: "oneEvent",
@@ -40,19 +54,7 @@ async function getAllPlans(req, res) {
     const allPlans = await Plan.find({ oneEvent: req.params.eventId }).populate(
       planPopulate,
     );
-
-    // get the ratings of these plans, then calculate the average for each plan
-    const planIds = allPlans.map((plan) => plan._id);
-    const allStars = await PlanStars.find({ plan: { $in: planIds } });
-    const plansWithStars = allPlans.map((plan) => {
-      const planStars = allStars.filter((s) => s.plan.equals(plan._id));
-      return {
-        ...plan.toObject(),
-        averageStars: getAverage(planStars),
-        starsCount: planStars.length,
-      };
-    });
-
+    const plansWithStars = await addRatings(allPlans);
     res.status(200).json(plansWithStars);
   } catch (err) {
     console.log(err);
@@ -69,8 +71,8 @@ async function getMyPlans(req, res) {
 
     const myPlans = await Plan.find(filter)
       .populate(planPopulate)
-      .populate("owner")
-    res.status(200).json(myPlans);
+      .populate("owner");
+    res.status(200).json(await addRatings(myPlans));
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: "Something went wrong" });
@@ -282,7 +284,7 @@ async function getSavedPlans(req, res) {
     const savedPlans = mySaves
       .map((save) => save.plan)
       .filter((plan) => plan !== null); // skip plans that were deleted
-    res.status(200).json(savedPlans);
+    res.status(200).json(await addRatings(savedPlans));
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: err.message });
