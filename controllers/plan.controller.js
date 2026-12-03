@@ -1,5 +1,4 @@
 const Plan = require("../models/Plan");
-const User = require("../models/User");
 const PlanSave = require("../models/PlanSave");
 const PlanStars = require("../models/PlanStars");
 const calculateAverage = require("../utils/rating");
@@ -135,10 +134,8 @@ async function deleteOnePlan(req, res) {
       return res.status(404).json({ message: "Plan not Found" });
     }
 
-    // only the owner or an admin can delete the plan
-    const currentUser = await User.findById(req.user._id);
-    const isAdmin = currentUser?.role === "admin";
-    if (!foundPlan.owner.equals(req.user._id) && !isAdmin) {
+    // only the owner can delete the plan
+    if (!foundPlan.owner.equals(req.user._id)) {
       return res
         .status(403)
         .json({ message: "You are not Able to delete this Plan" });
